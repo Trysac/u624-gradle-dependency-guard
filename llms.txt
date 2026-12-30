@@ -1,6 +1,7 @@
 # gradle-dependency-guard
 
-> Compares the resolved dependencies of a Gradle build with a reviewed baseline and explains every added, removed or changed version Kotlin library `io.github.trysac:gradle-dependency-guard`, package
+> Compares the resolved dependencies of a Gradle build with a reviewed baseline and explains every added, removed or changed version.
+> Kotlin library `io.github.trysac:gradle-dependency-guard`, package
 > `io.github.trysac.gradle_dependency_guard`, MIT licensed, Kotlin 2 on Java >= 21, standard library only.
 
 ## Docs

@@ -1,30 +1,35 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`io.github.trysac:gradle-dependency-guard` is a small, dependency-free Kotlin library: Compares the resolved dependencies of a Gradle build with a reviewed baseline and explains every added, removed or changed version
-
-## Shape
+Text goes in, plain data comes out. Only `run` in `Main.kt` and `LockfileReader.read` touch files, and
+nothing starts Gradle.
 
 ```text
-caller code --> package io.github.trysac.gradle_dependency_guard (src/main/kotlin)
-                    |
-                    +-- objects and top-level functions that are pure; no I/O, no global mutable state
-                    +-- internal or private helpers (optional)
+gradle dependencies --> DependencyReport.parse --+
+gradle.lockfile ------> LockfileReader ----------+--> guard --> GuardResult
+baseline file --------> Baseline.parse ----------+
+guard.properties -----> GuardRules.parse --------+
 ```
 
-- **Public API**: every public declaration of the package. `internal` and `private` declarations
-  may change without a major version.
-- **Errors**: invalid input throws an `IllegalArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`. The library never prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an `InputStream`, a `Reader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+## Components
 
-## Quality contract
+- `DependencyReport`: the configurations of a report, each one a tree of `ModuleNode`. `ReportParser`
+  reads the lines and the depth of the tree, and `NodeParser` reads the text of one node.
+- `Baseline`: the modules of each resolvable configuration. It writes and reads the reviewed file.
+- `LockfileReader`: reads a `gradle.lockfile` into the same `DependencyReport`, without depth.
+- `GradleVersionComparator`: decides between `Upgraded` and `Downgraded`.
+- `guard`: compares a report with a baseline and checks `GuardRules`. Its `GuardResult` has the changes
+  and the violations.
+- `run`: the command line. It returns the exit code; `main` only passes it to `exitProcess`.
 
-`scripts/Check.java` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+## Design decisions
 
-## Decisions
+- An unknown line is an error with its number. A report that is only partly understood could hide a
+  change.
+- Lines marked `(n)` and `(c)` stay in the tree with their own `NodeKind`, but they are not modules.
+- Gradle prints the dependencies of a module once and marks the repetitions with `(*)`. The shortest
+  path to a module is therefore searched over all the places where its parents appear.
+- The baseline is sorted and its lines end with `\n` on every system, so a diff shows only real changes.
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+See [the decisions](decisions/) for the version order.
