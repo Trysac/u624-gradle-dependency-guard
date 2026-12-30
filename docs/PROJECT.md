@@ -7,7 +7,7 @@ Compares the resolved dependencies of a Gradle build with a reviewed baseline an
 ## Scope
 
 - In scope: the public API documented in [README.md](../README.md), documented and tested.
-- Out of scope: anything that needs dependencies or I/O without an accepted ADR.
+- Out of scope: a Gradle plugin, vulnerability data, changing versions, and anything that needs dependencies or I/O without an accepted ADR.
 
 ## Timeline
 

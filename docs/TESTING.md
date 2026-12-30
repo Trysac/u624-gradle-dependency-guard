@@ -31,4 +31,8 @@ java scripts/Check.java         # every gate, as CI and the factory run it
 ## Layout
 
 Tests live in `src/test/kotlin/` in the library's package, one `*Test.kt` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+Fixtures and golden files go in `src/test/resources/fixtures/`. They are real outputs of Gradle, and
+their [README](../src/test/resources/fixtures/README.md) has the commands to make them again.
+
+`RoundTripProperties` prints random trees as Gradle does and parses them back. `ReadmeTest` runs the
+examples of the README.
